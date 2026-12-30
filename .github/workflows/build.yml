@@ -1,0 +1,80 @@
+name: Build AERA for dew
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    env:
+      AERA_BUILD_DEVICE: dew
+      LC_ALL: C
+
+    steps:
+      - name: Check out dew tree
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache
+          docker image prune --all --force
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential cpio curl flex g++-multilib gcc-multilib \
+            git gnupg gperf lib32z1-dev libelf-dev liblz4-dev libncurses-dev \
+            libssl-dev libxml2-utils lz4 python3 rsync unzip xsltproc xz-utils zip zlib1g-dev
+          sudo apt-get clean
+          mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/aera-logs"
+          curl -fLsS --retry 3 https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/.local/bin/repo"
+          chmod +x "$HOME/.local/bin/repo"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "AERA_SRC=$RUNNER_TEMP/aera-source" >> "$GITHUB_ENV"
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          df -h "$RUNNER_TEMP"
+
+      - name: Sync AERA 16.0
+        run: |
+          mkdir -p "$AERA_SRC"
+          cd "$AERA_SRC"
+          {
+            repo init -u https://github.com/AERA-Recovery/android_manifest.git -b aera-16.0 --depth=1
+            repo sync -c --no-clone-bundle --no-tags -j8
+          } 2>&1 | tee "$RUNNER_TEMP/aera-logs/sync.log"
+          df -h "$AERA_SRC"
+
+      - name: Build vendor_boot
+        run: |
+          cd "$AERA_SRC"
+          mkdir -p device/xiaomi/dew
+          rsync -a --exclude=/.git/ --exclude=/.github/ "$GITHUB_WORKSPACE/" device/xiaomi/dew/
+          {
+            source build/envsetup.sh
+            lunch twrp_dew-bp2a-eng
+            mka -j2 adbd vendorbootimage
+            test -s out/target/product/dew/vendor_boot.img
+          } 2>&1 | tee "$RUNNER_TEMP/aera-logs/build.log"
+
+      - name: Upload vendor_boot
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aera-dew-vendor-boot
+          path: ${{ env.AERA_SRC }}/out/target/product/dew/vendor_boot.img
+          if-no-files-found: error
+
+      - name: Upload logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aera-dew-logs
+          path: ${{ runner.temp }}/aera-logs/
+          if-no-files-found: ignore
