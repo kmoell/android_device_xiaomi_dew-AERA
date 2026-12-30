@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Ditzzy
 # SPDX-License-Identifier: Apache-2.0
 
-ro.twrp.maintainer=Ditzzy
+ro.twrp.maintainer=kmoell
 
 # MediaTek Microtrust / Beanpod services.
 ro.vendor.mtk_tee_gp_support=1

@@ -1,7 +1,10 @@
 # Copyright (C) 2026 Ditzzy
 # SPDX-License-Identifier: Apache-2.0
 
-AERA_UI_ADAPTIVE_RESOLUTION := true
+# Avoid supersampling a 1440px canvas on dew's 720x1600 panel.
+AERA_UI_ADAPTIVE_RESOLUTION := false
+AERA_MAINTAINER := kmoell
+AERA_ENABLE_WLAN := 1
 # Use the stock kernel's gzip support to fit vendor_boot within 64 MiB.
 AERA_USE_LZ4_COMPRESSION := 0
 AERA_FLASHLIGHT_ENABLE := 1
