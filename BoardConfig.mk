@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 
 DEVICE_PATH := device/xiaomi/dew
+include $(DEVICE_PATH)/aera_dew.mk
+
+BUILD_BROKEN_PLUGIN_VALIDATION := soong-libaosprecovery_defaults soong-libguitwrp_defaults soong-libminuitwrp_defaults soong-vold_defaults
 
 # Architecture
 TARGET_ARCH := arm64
@@ -96,10 +99,10 @@ BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT :=
 
 # File-based encryption and metadata encryption.
 # Beanpod services and their matching vendor libraries are in recovery/root.
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
-TW_USE_FSCRYPT_POLICY := 2
+AERA_INCLUDE_CRYPTO := true
+AERA_INCLUDE_CRYPTO_FBE := true
+AERA_INCLUDE_FBE_METADATA_DECRYPT := true
+AERA_USE_FSCRYPT_POLICY := 2
 BOARD_USES_METADATA_PARTITION := true
 
 # Encryption
@@ -111,40 +114,38 @@ VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 # Recovery interface
 TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
-TW_MAX_BRIGHTNESS := 4095
-TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_CUSTOM_CPU_TEMP_PATH := "/dev/twrp-cpu-temp"
-TW_NO_SCREEN_BLANK := true
-TW_THEME := portrait_hdpi
-TW_DEFAULT_LANGUAGE := en
-TW_EXTRA_LANGUAGES := true
-TW_FRAMERATE := 60
-TW_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
-TW_BACKUP_EXCLUSIONS := /data/fonts/files
+AERA_MAX_BRIGHTNESS := 4095
+AERA_INPUT_BLACKLIST := "hbtp_vm"
+AERA_CUSTOM_CPU_TEMP_PATH := "/dev/twrp-cpu-temp"
+AERA_NO_SCREEN_BLANK := true
+AERA_THEME := portrait_hdpi
+AERA_DEFAULT_LANGUAGE := en
+AERA_EXTRA_LANGUAGES := true
+AERA_FRAMERATE := 60
+AERA_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
+AERA_BACKUP_EXCLUSIONS := /data/fonts/files
 RECOVERY_SDCARD_ON_DATA := true
 
 # Use dew's configfs setup for ADB, sideload, MTP and mass storage.
-TW_HAS_MTP := true
-TW_EXCLUDE_DEFAULT_USB_INIT := true
+AERA_HAS_MTP := true
+AERA_EXCLUDE_DEFAULT_USB_INIT := true
 TARGET_USE_CUSTOM_LUN_FILE_PATH := /config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file
 
 # The vendor vibrator service implements the AIDL interface.
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/default"
+AERA_SUPPORT_INPUT_AIDL_HAPTICS := true
+AERA_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/default"
 
 # Filesystem and recovery tools.
-TW_EXCLUDE_APEX := true
-TW_EXCLUDE_TWRPAPP := true
-TW_EXCLUDE_NANO := true
-TW_INCLUDE_NTFS_3G := true
-TW_INCLUDE_FUSE_EXFAT := true
-TW_INCLUDE_FUSE_NTFS := true
+AERA_EXCLUDE_APEX := true
+AERA_INCLUDE_NTFS_3G := true
+AERA_INCLUDE_FUSE_EXFAT := true
+AERA_INCLUDE_FUSE_NTFS := true
 TARGET_USES_MKE2FS := true
-TW_INCLUDE_FASTBOOTD := true
-TW_INCLUDE_LPDUMP := true
-TW_INCLUDE_LPTOOLS := true
-TW_INCLUDE_RESETPROP := true
-TW_INCLUDE_LIBRESETPROP := true
-TW_INCLUDE_REPACKTOOLS := true
+AERA_INCLUDE_FASTBOOTD := true
+AERA_INCLUDE_LPDUMP := true
+AERA_INCLUDE_LPTOOLS := true
+AERA_INCLUDE_RESETPROP := true
+AERA_INCLUDE_LIBRESETPROP := true
+AERA_INCLUDE_REPACKTOOLS := true
 TARGET_USES_LOGD := true
-TWRP_INCLUDE_LOGCAT := true
+AERA_INCLUDE_LOGCAT := true

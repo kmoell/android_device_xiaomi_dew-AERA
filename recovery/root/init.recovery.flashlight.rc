@@ -1,5 +1,5 @@
 on early-fs
     insmod /vendor/lib/modules/mtk_bp_thl.ko
     insmod /vendor/lib/modules/flashlight.ko
-    mkdir /dev/fox-flashlight 0755 root root
-    symlink /sys/devices/platform/flashlights_ocp8132/torch_brightness /dev/fox-flashlight/brightness
+    mkdir /dev/dew-flashlight 0755 root root
+    symlink /sys/devices/platform/flashlights_ocp8132/torch_brightness /dev/dew-flashlight/brightness

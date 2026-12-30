@@ -1,47 +1,21 @@
-# OrangeFox Recovery for Redmi 15C 4G / POCO C85 4G
+# AERA Recovery 16.0 for Xiaomi dew
 
-Device tree for Redmi 15C 4G / POCO C85 4G (`dew`).
+Device tree for Redmi 15C 4G / POCO C85 4G (`dew`, MT6768), based on
+[Ditzzy's OrangeFox tree](https://github.com/OhMyDitzzy/device_tree_xiaomi_dew_ofox).
 
-## Device specifications
+## Build on Linux
 
-| Component | Specification |
-| --- | --- |
-| SoC | MediaTek Helio G81-Ultra |
-| CPU | Octa-core Cortex-A75 + Cortex-A55, up to 2.0 GHz |
-| GPU | Mali-G52 MC2 |
-| RAM | LPDDR4X; Redmi 15C: 4 / 6 / 8 GB; POCO C85: 6 / 8 GB |
-| Storage | 128 / 256 GB, eMMC 5.1 |
-| Expansion | microSD, up to 1 TB |
-| Display | 6.9-inch, 1600 × 720, up to 120 Hz |
-| Rear camera | 50 MP (f/1.8) + auxiliary lens |
-| Front camera | 8 MP (f/2.0) |
-| Battery | 6000 mAh (typical) |
-| Charging | 33 W, USB Type-C |
-| Connectivity | Dual SIM, 4G LTE, Wi-Fi 2.4 / 5 GHz, Bluetooth 5.4 |
-| Shipped OS | Xiaomi HyperOS 2 |
+From your AERA source directory:
 
-RAM and storage configurations vary by region.
+```bash
+repo init -u https://github.com/AERA-Recovery/android_manifest.git -b aera-16.0
+repo sync -c --force-sync --no-clone-bundle --no-tags -j"$(nproc)"
+git clone -b aera-16.0 https://github.com/kmoell/android_device_xiaomi_dew-AERA.git device/xiaomi/dew
+export AERA_BUILD_DEVICE=dew
+source build/envsetup.sh
+lunch twrp_dew-bp2a-eng
+mka adbd vendorbootimage
+```
 
-Sources: [Redmi 15C](https://www.mi.com/global/product/redmi-15c/specs/) · [POCO C85](https://www.po.co/global/product/poco-c85/specs/).
-
-## Recovery checklist
-
-Check an item only after it has been tested and confirmed working on the device.
-
-- [x] Recovery boots
-- [x] Display and touchscreen
-- [x] Brightness control
-- [x] ADB connection and sideload
-- [x] MTP file transfer
-- [x] Internal storage access
-- [x] `/data` decryption
-- [x] Wipe and format data
-- [x] Backup and restore
-- [x] ZIP installation
-- [x] Image flashing
-- [x] microSD card access
-- [x] USB OTG storage
-- [x] Battery status and charging
-- [x] Screenshot
-- [x] Flashlight
-- [x] Reboot to system, recovery, and bootloader
+Artifact: `out/target/product/dew/vendor_boot.img`. The tree uses the stock
+kernel from the installed boot image. This port has not been built or boot-tested.
