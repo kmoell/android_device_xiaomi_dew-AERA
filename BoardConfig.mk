@@ -41,7 +41,7 @@ BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x07c08000
 BOARD_TAGS_OFFSET := 0x0bc08000
 BOARD_DTB_OFFSET := 0x0bc08000
-BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
+BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2 erofs.reserved_pages=64 android_arch_task_struct_size=1024
 
 # Stock dew DT table, kept in its original container format.
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
@@ -56,7 +56,7 @@ BOARD_MKBOOTIMG_ARGS += \
     --dtb_offset $(BOARD_DTB_OFFSET)
 
 BOARD_KERNEL_SEPARATED_DTBO := true
-# The stock kernel supports gzip; LZ4 exceeds the 64 MiB vendor_boot limit.
+# Keep gzip for the build intermediate; stock-format LZ4 packaging is pending.
 BOARD_RAMDISK_USE_LZ4 := false
 BOARD_VNDK_VERSION := current
 BOARD_AVB_ENABLE := true

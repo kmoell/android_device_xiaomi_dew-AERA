@@ -5,7 +5,7 @@
 AERA_UI_ADAPTIVE_RESOLUTION := false
 AERA_MAINTAINER := kmoell
 AERA_ENABLE_WLAN := 1
-# Use the stock kernel's gzip support to fit vendor_boot within 64 MiB.
+# Keep gzip until the stock-format packaging step is implemented.
 AERA_USE_LZ4_COMPRESSION := 0
 AERA_FLASHLIGHT_ENABLE := 1
 AERA_FL_PATH1 := /dev/dew-flashlight

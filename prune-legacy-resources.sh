@@ -11,4 +11,10 @@ if [[ -d "$root/system/etc/terminfo" ]]; then
     find "$root/system/etc/terminfo" -type f ! -name 'xterm*' -delete
     find "$root/system/etc/terminfo" -type l ! -name 'xterm*' -delete
 fi
-echo 'dew: retained native UI fonts and xterm terminal descriptions'
+# Stock fingerprint enrollment TAs are not used by this recovery's credential
+# decryption, which uses the Beanpod KeyMint and Gatekeeper services.
+rm -f "$root/vendor/thh/ta/511ead0a000000000000000000000000.ta" \
+    "$root/vendor/thh/ta/7778c03fc30c4dd0a319ea29643d4d4b.ta" \
+    "$root/vendor/thh/ta/8888c03fc30c4dd0a319ea29643d4d4b.ta"
+chmod 0755 "$root/vendor/bin/wmt_loader" "$root/vendor/bin/wmt_launcher"
+echo 'dew: trimmed legacy resources and unused fingerprint TAs'

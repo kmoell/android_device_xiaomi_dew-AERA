@@ -4,19 +4,29 @@ on property:sys.aera.wlan.up=1
     mkdir /tmp/recovery/sockets 0770 root wifi
     copy /vendor/etc/wifi/wpa_supplicant.conf /tmp/recovery/wpa_supplicant.conf
     chmod 0600 /tmp/recovery/wpa_supplicant.conf
+
+on property:sys.aera.wlan.up=1 && property:sys.aera.wlan.bootstrap=0
     insmod /vendor/lib/modules/rfkill.ko
     insmod /vendor/lib/modules/cfg80211.ko
+    insmod /vendor/lib/modules/connadp.ko
+    insmod /vendor/lib/modules/conn_md_drv.ko
     insmod /vendor/lib/modules/btif_drv.ko
     insmod /vendor/lib/modules/wmt_drv.ko
     start wmt_launcher
     start wmt_loader
-    setprop sys.aera.wlan.up 0
 
-on property:vendor.connsys.driver.ready=yes
+on init
+    setprop sys.aera.wlan.bootstrap 0
+
+on property:sys.aera.wlan.up=1 && property:vendor.connsys.driver.ready=yes
+    setprop sys.aera.wlan.bootstrap 1
     insmod /vendor/lib/modules/wmt_chrdev_wifi.ko
     insmod /vendor/lib/modules/wlan_drv_gen4m_6768.ko
+    wait /dev/wmtWifi 3
     write /dev/wmtWifi 1
+    wait /sys/class/net/wlan0 5
     start wpa_supplicant
+    setprop sys.aera.wlan.up 0
 
 service wmt_loader /vendor/bin/wmt_loader
     class hal
