@@ -56,7 +56,8 @@ BOARD_MKBOOTIMG_ARGS += \
     --dtb_offset $(BOARD_DTB_OFFSET)
 
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_RAMDISK_USE_LZ4 := true
+# The stock kernel supports gzip; LZ4 exceeds the 64 MiB vendor_boot limit.
+BOARD_RAMDISK_USE_LZ4 := false
 BOARD_VNDK_VERSION := current
 BOARD_AVB_ENABLE := true
 
