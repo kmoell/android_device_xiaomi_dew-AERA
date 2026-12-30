@@ -11,6 +11,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_ven
 
 DEVICE_PATH := device/xiaomi/dew
 
+# The stock dew kernel uses 4 KiB pages.
+PRODUCT_MAX_PAGE_SIZE_SUPPORTED := 4096
+
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 ENABLE_VIRTUAL_AB := true
 AB_OTA_UPDATER := true
