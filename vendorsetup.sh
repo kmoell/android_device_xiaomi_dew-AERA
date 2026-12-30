@@ -8,4 +8,5 @@ if [[ "${AERA_BUILD_DEVICE:-${1:-}}" == dew ]]; then
     export AERA_BUILD_STATUS=Unofficial
     export AERA_VENDOR_BOOT_RECOVERY=1
     export AERA_VIRTUAL_AB_DEVICE=1
+    export AERA_LOCAL_CALLBACK_SCRIPT=device/xiaomi/dew/prune-legacy-resources.sh
 fi
