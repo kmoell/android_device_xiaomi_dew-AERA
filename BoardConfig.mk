@@ -81,7 +81,6 @@ BOARD_ROOT_EXTRA_FOLDERS += metadata mi_ext system_dlkm vendor_dlkm odm_dlkm
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 TARGET_USERIMAGES_USE_EROFS := true
-BOARD_BUILD_SYSTEM_ROOT_IMAGE := false
 
 # Init and recovery ramdisk.
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
