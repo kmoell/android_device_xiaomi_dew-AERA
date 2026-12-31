@@ -4,7 +4,7 @@
 # Avoid supersampling a 1440px canvas on dew's 720x1600 panel.
 AERA_UI_ADAPTIVE_RESOLUTION := false
 AERA_MAINTAINER := kmoell
-AERA_ENABLE_WLAN := 1
+# Pre-WLAN baseline: leave both AERA_ENABLE_WLAN and OF_ENABLE_WLAN unset.
 # The final stock-format image is assembled after the gzip intermediate builds.
 AERA_USE_LZ4_COMPRESSION := 0
 AERA_FLASHLIGHT_ENABLE := 1

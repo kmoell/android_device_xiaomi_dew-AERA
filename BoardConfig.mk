@@ -41,7 +41,9 @@ BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x07c08000
 BOARD_TAGS_OFFSET := 0x0bc08000
 BOARD_DTB_OFFSET := 0x0bc08000
-BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2 erofs.reserved_pages=64 android_arch_task_struct_size=1024
+# The intermediate passes this as one shell word. The final image gets the
+# complete multi-argument cmdline from the verified stock header.
+BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
 
 # Stock dew DT table, kept in its original container format.
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img

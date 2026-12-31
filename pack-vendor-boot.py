@@ -12,11 +12,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-import lz4.block
-
-
 PARTITION_SIZE = 64 * 1024 * 1024
 STOCK_SHA256 = 'de90956342aca4d00d194d8aa756a87210a22feaa595fdf679679b99700274b4'
+# Compressed generic ramdisk length at offset 12 of stock OS4.0.8.0.XBNMIXM
+# init_boot.img (SHA-256 2435a77e05cc322988af3c6f629ef62a943eeec1be3a9138831354c7911cec3e).
+STOCK_INIT_RAMDISK = 2790398
+MIN_DTB_MARGIN = 2 * 1024 * 1024
 LZ4_MAGIC = b'\x02\x21\x4c\x18'
 LZ4_BLOCK = 8 * 1024 * 1024
 FSTAB = 'first_stage_ramdisk/fstab.mt6768'
@@ -60,7 +61,40 @@ def align(size):
     return (size + 4095) & ~4095
 
 
+def check_dtb_margin(header, platform_size, recovery_size):
+    """Conservative load budget, independent of the flash partition limit."""
+    ramdisk_addr, = struct.unpack_from('<I', header, 20)
+    dtb_addr, = struct.unpack_from('<Q', header, 2104)
+    used = sum(align(n) for n in (platform_size, recovery_size, STOCK_INIT_RAMDISK))
+    margin = dtb_addr - ramdisk_addr - used
+    require(margin >= MIN_DTB_MARGIN,
+            f'DTB margin {margin} bytes below required {MIN_DTB_MARGIN} bytes '
+            f'(page-aligned ramdisks including stock init_boot: {used} bytes)')
+    return margin
+
+
+def check_prewifi(files):
+    require({'system/bin/recovery', 'init.recovery.mt6768.rc'} <= files.keys(),
+            'Missing recovery binary or device init file')
+    binary = files['system/bin/recovery'][1]
+    require(b'kmoell\0' in binary, 'Expected compiled AERA maintainer kmoell')
+    require(b'sys.aera.wlan.up' not in binary and
+            b'init.recovery.wifi.rc' not in files['init.recovery.mt6768.rc'][1],
+            'Unexpected WLAN support in pre-WLAN build')
+    forbidden = {'init.recovery.wifi.rc', 'system/bin/init.recovery.wlan-iface.sh',
+                 'vendor/bin/wmt_loader', 'vendor/bin/wmt_launcher', 'system/bin/wpa_supplicant',
+                 'vendor/lib/modules/wlan_drv_gen4m_6768.ko', 'vendor/lib/modules/wmt_drv.ko'}
+    stale = sorted(forbidden.intersection(files))
+    require(not stale, f'Unexpected WLAN files; use a clean product output: {stale}')
+    modules = [n for n in files if n.endswith('.ko')]
+    require(len(modules) == 23, f'Expected 23 recovery modules, found {len(modules)}')
+    for name in modules:
+        require(b'vermagic=6.6.118-android15-8-' in files[name][1], f'Wrong module: {name}')
+
+
 def legacy_lz4(data):
+    import lz4.block
+
     result = bytearray(LZ4_MAGIC)
     for offset in range(0, len(data), LZ4_BLOCK):
         block = lz4.block.compress(data[offset:offset + LZ4_BLOCK],
@@ -71,6 +105,8 @@ def legacy_lz4(data):
 
 
 def unlegacy_lz4(data):
+    import lz4.block
+
     require(data.startswith(LZ4_MAGIC), 'Expected legacy LZ4 ramdisk')
     raw = bytearray()
     pos = len(LZ4_MAGIC)
@@ -118,11 +154,22 @@ def data_rows(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--stock', type=Path, required=True)
+    parser.add_argument('--check-intermediate', action='store_true',
+                        help='Only check the pre-WLAN build profile; does not verify final size')
+    parser.add_argument('--stock', type=Path)
     parser.add_argument('--intermediate', type=Path, required=True)
-    parser.add_argument('--avbtool', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--avbtool', type=Path)
+    parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.check_intermediate:
+        if args.stock or args.avbtool or args.output:
+            parser.error('--check-intermediate only takes --intermediate')
+        fragments = unpack(args.intermediate.read_bytes())[2]
+        check_prewifi(ramdisk_files(gzip.decompress(fragments[1][1])))
+        print('Pre-WLAN intermediate: compiled kmoell string and 23 OS4 modules checked')
+        return
+    if not (args.stock and args.avbtool and args.output):
+        parser.error('packaging requires --stock, --avbtool and --output')
     require(args.output.resolve() not in (args.stock.resolve(), args.intermediate.resolve()),
             'Output must be distinct from both inputs')
 
@@ -141,8 +188,11 @@ def main():
         require(installed[name] == recovery_files[name], f'Recovery shadows stock PLATFORM: {name}')
     require(data_rows(recovery_files['system/etc/recovery.fstab'][1]) == data_rows(installed[FSTAB][1]),
             'Recovery /data and /metadata must match the stock first-stage fstab')
+    check_prewifi(recovery_files)
 
     recovery = legacy_lz4(raw)
+    margin = check_dtb_margin(header, len(platform), len(recovery))
+    print(f'Page-aligned margin before DTB with stock init_boot: {margin} bytes')
     require(unlegacy_lz4(recovery) == raw, 'Legacy LZ4 round trip failed')
     prefix = bytearray(header)
     struct.pack_into('<I', prefix, 24, len(platform) + len(recovery))

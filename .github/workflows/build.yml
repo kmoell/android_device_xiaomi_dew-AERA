@@ -80,6 +80,8 @@ jobs:
               m -j2 adbd vendorbootimage
             fi
             test -s out/target/product/dew/vendor_boot.img
+            /usr/bin/python3 device/xiaomi/dew/pack-vendor-boot.py --check-intermediate \
+              --intermediate out/target/product/dew/vendor_boot.img
           } 2>&1 | tee "$RUNNER_TEMP/aera-logs/build.log"
 
       - name: Package against stock vendor_boot
@@ -101,7 +103,7 @@ jobs:
         if: ${{ inputs.stock_vendor_boot_url != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: aera-dew-vendor-boot-${{ github.sha }}
+          name: aera-dew-prewifi-vendor-boot-${{ github.sha }}
           path: ${{ runner.temp }}/aera-dew-*/vendor_boot.img
           if-no-files-found: error
 
@@ -109,7 +111,7 @@ jobs:
         if: ${{ inputs.stock_vendor_boot_url == '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: aera-dew-gzip-intermediate-${{ github.sha }}
+          name: aera-dew-prewifi-gzip-intermediate-${{ github.sha }}
           path: ${{ env.AERA_SRC }}/out/target/product/dew/vendor_boot.img
           if-no-files-found: error
 
