@@ -79,6 +79,10 @@ jobs:
           retention-days: 14
 
       - name: Build AERA intermediate
+        env:
+          # Keep Soong's Go graph-generation process below the hosted runner's
+          # RAM limit; otherwise the runner is OOM-killed before logs upload.
+          GOMEMLIMIT: 8GiB
         run: |
           bash .github/scripts/build-diagnostics.sh monitor &
           monitor_pid=$!
