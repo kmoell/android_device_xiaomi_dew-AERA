@@ -54,3 +54,11 @@ it requires 2 MiB of headroom before the DTB address after page-aligning
 PLATFORM, RECOVERY and the stock `init_boot` ramdisk (2,790,398 bytes).
 This is a conservative packaging rule, not a diagnosis of the prior boot loop.
 It assumes the stock generic ramdisk size; check it again for modified init_boot.
+
+## GitHub Actions logs
+
+Run **Build AERA for dew** on `aera-16.0-prewifi`. Under **Artifacts** on the run
+page, `aera-dew-logs-<attempt>` contains the complete build step output, runner
+resource samples, and any available Soong/Ninja diagnostics. GitHub keeps it
+for 14 days. If the runner disconnects before the final upload, look for
+`aera-dew-logs-pre-build-<attempt>` (setup and sync) and the live build step log.
