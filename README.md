@@ -17,5 +17,20 @@ lunch twrp_dew-bp2a-eng
 mka adbd vendorbootimage
 ```
 
-Artifact: `out/target/product/dew/vendor_boot.img`. The tree uses the stock
-kernel from the installed boot image. This port has not been built or boot-tested.
+The build output `out/target/product/dew/vendor_boot.img` is a gzip intermediate.
+Install `python3-lz4` and package it with `vendor_boot.img` extracted from the
+**OS4.0.8.0.XBNMIXM** fastboot ROM:
+
+```bash
+python3 device/xiaomi/dew/pack-vendor-boot.py \
+  --stock /path/to/stock/vendor_boot.img \
+  --intermediate out/target/product/dew/vendor_boot.img \
+  --avbtool external/avb/avbtool.py \
+  --output "out/vendor_boot-$(git -C device/xiaomi/dew rev-parse --short HEAD).img"
+```
+
+The packager keeps stock PLATFORM, DTB and bootconfig, and swaps in AERA's
+recovery ramdisk in legacy LZ4. The installed `boot.img` supplies the stock
+kernel. GitHub Actions can package the image if given an HTTPS URL for the same
+stock `vendor_boot.img`; otherwise it uploads the gzip intermediate for local
+packaging.

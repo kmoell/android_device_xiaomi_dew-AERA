@@ -2,6 +2,11 @@ name: Build AERA for dew
 
 on:
   workflow_dispatch:
+    inputs:
+      stock_vendor_boot_url:
+        description: 'Optional HTTPS URL for the exact OS4.0.8.0.XBNMIXM stock vendor_boot.img'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -31,7 +36,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             bc bison build-essential cpio curl flex g++-multilib gcc-multilib \
             git gnupg gperf lib32z1-dev libelf-dev liblz4-dev libncurses-dev \
-            libssl-dev libxml2-utils lz4 python3 rsync unzip xsltproc xz-utils zip zlib1g-dev
+            libssl-dev libxml2-utils lz4 python3 python3-lz4 rsync unzip xsltproc xz-utils zip zlib1g-dev
           sudo apt-get clean
           mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/aera-logs"
           curl -fLsS --retry 3 https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/.local/bin/repo"
@@ -40,6 +45,13 @@ jobs:
           echo "AERA_SRC=$RUNNER_TEMP/aera-source" >> "$GITHUB_ENV"
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Soong analyzes the full source graph even with a low -j value.
+          if [[ $(awk '/^SwapTotal:/ {print $2}' /proc/meminfo) -lt 8388608 ]]; then
+            sudo fallocate -l 8G /aera.swap
+            sudo chmod 0600 /aera.swap
+            sudo mkswap /aera.swap
+            sudo swapon /aera.swap
+          fi
           df -h "$RUNNER_TEMP"
 
       - name: Sync AERA 16.0
@@ -52,22 +64,52 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/aera-logs/sync.log"
           df -h "$AERA_SRC"
 
-      - name: Build vendor_boot
+      - name: Build AERA intermediate
         run: |
           cd "$AERA_SRC"
           mkdir -p device/xiaomi/dew
           rsync -a --exclude=/.git/ --exclude=/.github/ "$GITHUB_WORKSPACE/" device/xiaomi/dew/
           {
+            free -h
+            df -h "$AERA_SRC"
             source build/envsetup.sh
             lunch twrp_dew-bp2a-eng
-            mka -j2 adbd vendorbootimage
+            if type mka >/dev/null 2>&1; then
+              mka -j2 adbd vendorbootimage
+            else
+              m -j2 adbd vendorbootimage
+            fi
             test -s out/target/product/dew/vendor_boot.img
           } 2>&1 | tee "$RUNNER_TEMP/aera-logs/build.log"
 
-      - name: Upload vendor_boot
+      - name: Package against stock vendor_boot
+        if: ${{ inputs.stock_vendor_boot_url != '' }}
+        env:
+          STOCK_URL: ${{ inputs.stock_vendor_boot_url }}
+        run: |
+          curl -fLsS --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 67108864 \
+            --output "$RUNNER_TEMP/stock-vendor-boot.img" -- "$STOCK_URL"
+          cd "$AERA_SRC"
+          /usr/bin/python3 device/xiaomi/dew/pack-vendor-boot.py \
+            --stock "$RUNNER_TEMP/stock-vendor-boot.img" \
+            --intermediate out/target/product/dew/vendor_boot.img \
+            --avbtool external/avb/avbtool.py \
+            --output "$RUNNER_TEMP/aera-dew-${GITHUB_SHA::7}/vendor_boot.img" \
+            2>&1 | tee "$RUNNER_TEMP/aera-logs/package.log"
+
+      - name: Upload stock-format vendor_boot
+        if: ${{ inputs.stock_vendor_boot_url != '' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: aera-dew-vendor-boot
+          name: aera-dew-vendor-boot-${{ github.sha }}
+          path: ${{ runner.temp }}/aera-dew-*/vendor_boot.img
+          if-no-files-found: error
+
+      - name: Upload gzip build intermediate for local packaging
+        if: ${{ inputs.stock_vendor_boot_url == '' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: aera-dew-gzip-intermediate-${{ github.sha }}
           path: ${{ env.AERA_SRC }}/out/target/product/dew/vendor_boot.img
           if-no-files-found: error
 

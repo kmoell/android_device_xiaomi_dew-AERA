@@ -56,7 +56,7 @@ BOARD_MKBOOTIMG_ARGS += \
     --dtb_offset $(BOARD_DTB_OFFSET)
 
 BOARD_KERNEL_SEPARATED_DTBO := true
-# Keep gzip for the build intermediate; stock-format LZ4 packaging is pending.
+# Keep the Android build intermediate in gzip; package the recovery as stock LZ4.
 BOARD_RAMDISK_USE_LZ4 := false
 BOARD_VNDK_VERSION := current
 BOARD_AVB_ENABLE := true

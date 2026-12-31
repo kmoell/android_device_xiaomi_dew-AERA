@@ -1,7 +1,8 @@
-# Load the stock thermal driver before recovery checks for its CPU sensor.
-# Its vendor_dlkm dependencies are bundled for use without mounting /vendor.
+# The stock recovery preload supplies the PMIC, battery, and DevAPC drivers.
+# Load the remaining 6.6.118 dependencies before recovery checks its CPU sensor.
 on early-fs
     insmod /lib/modules/mtk_cpuhp.ko
+    insmod /vendor/lib/modules/sspm_v1.ko
     insmod /vendor/lib/modules/ccci_util_lib.ko
     insmod /vendor/lib/modules/ccci_auxadc.ko
     insmod /vendor/lib/modules/connadp.ko
@@ -12,7 +13,6 @@ on early-fs
     insmod /vendor/lib/modules/mtk_gpu_hal.ko
     insmod /vendor/lib/modules/mtk_gpufreq_wrapper_legacy.ko
     insmod /vendor/lib/modules/mtk_gpufreq_mt6768.ko
-    insmod /vendor/lib/modules/sspm_v1.ko
     insmod /vendor/lib/modules/mediatek_static_power.ko
     insmod /vendor/lib/modules/Upower.ko
     insmod /vendor/lib/modules/mtk_ppm_v3.ko

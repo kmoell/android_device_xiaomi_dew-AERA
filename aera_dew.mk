@@ -5,7 +5,7 @@
 AERA_UI_ADAPTIVE_RESOLUTION := false
 AERA_MAINTAINER := kmoell
 AERA_ENABLE_WLAN := 1
-# Keep gzip until the stock-format packaging step is implemented.
+# The final stock-format image is assembled after the gzip intermediate builds.
 AERA_USE_LZ4_COMPRESSION := 0
 AERA_FLASHLIGHT_ENABLE := 1
 AERA_FL_PATH1 := /dev/dew-flashlight
